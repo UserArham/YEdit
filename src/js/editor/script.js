@@ -31,9 +31,15 @@
   const languages = {
     fydey: { name: "FydeY", extension: ".fydey", mode: "fydey", indent: 2 },
     y: { name: "Y", extension: ".y", mode: "y-c", indent: 4 },
+    c: { name: "C", extension: ".c", mode: "y-c", indent: 4 },
+    cheader: { name: "C Header", extension: ".h", mode: "y-c", indent: 4 },
     yp: { name: "Y+", extension: ".yp", mode: "y-java", indent: 4 },
+    java: { name: "Java", extension: ".java", mode: "y-java", indent: 4 },
     ypp: { name: "Y++", extension: ".ypp", mode: "y-cpp", indent: 4 },
-    haskell: { name: "Haskell", extension: ".hs", mode: "text/x-haskell", indent: 2 }
+    cpp: { name: "C++", extension: ".cpp", mode: "y-cpp", indent: 4 },
+    cppheader: { name: "C++ Header", extension: ".hpp", mode: "y-cpp", indent: 4 },
+    haskell: { name: "Haskell", extension: ".hs", mode: "text/x-haskell", indent: 2 },
+    python: { name: "Python", extension: ".py", mode: "python", indent: 4 }
   };
 
   const $ = (id) => document.getElementById(id);
@@ -106,7 +112,8 @@
   function openFile(file) {
     if (!file) return;
     const extension = window.YEditFileTools.extensionOf(file.name).slice(1);
-    const key = Object.keys(languages).find((item) => languages[item].extension.slice(1) === extension);
+    const aliases = { cc: "cpp", cxx: "cpp", hh: "cppheader", lhs: "haskell" };
+    const key = aliases[extension] || Object.keys(languages).find((item) => languages[item].extension.slice(1) === extension);
     const reader = new FileReader();
     reader.onload = () => {
       editor.setValue(String(reader.result || ""));
