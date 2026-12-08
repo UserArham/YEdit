@@ -1,0 +1,10 @@
+/* Shared design tokens and component sizing. */
+:root {
+  --yedit-radius-sm: 5px;
+  --yedit-radius-md: 8px;
+  --yedit-control-height: 30px;
+  --yedit-sidebar-width: 224px;
+  --yedit-motion: 140ms ease;
+}
+button, select { transition: color var(--yedit-motion), background var(--yedit-motion), border-color var(--yedit-motion); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
