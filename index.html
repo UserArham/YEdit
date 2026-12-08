@@ -36,6 +36,8 @@
         <button class="toolbar-button" id="new-button"><span>＋</span> New</button>
         <button class="toolbar-button" id="open-button"><span>↥</span> Open</button>
         <button class="toolbar-button primary" id="save-button"><span>↓</span> Save</button>
+        <button class="toolbar-button" id="example-button" title="Load an example for the selected language">Example</button>
+        <button class="toolbar-button" id="run-button" title="Run supported code">▶ Run</button>
         <button class="toolbar-button" id="analyze-button" title="Analyze current source with Python">Analyze</button>
         <input id="file-input" type="file" accept=".fydey,.y,.c,.h,.yp,.java,.ypp,.cpp,.cc,.cxx,.hpp,.hh,.hs,.lhs,.py,.txt" hidden>
       </div>
@@ -108,6 +110,12 @@
     <div class="dialog-head"><strong>Python source analysis</strong><button id="close-analysis" aria-label="Close">×</button></div>
     <p id="analysis-summary">Ready to analyze the current file.</p>
     <pre id="analysis-output" aria-live="polite">Choose Analyze to inspect this file.</pre>
+  </dialog>
+
+  <dialog id="run-dialog" class="analysis-dialog">
+    <div class="dialog-head"><strong>Program output</strong><button id="close-run" aria-label="Close">×</button></div>
+    <p id="run-summary">Ready to run.</p>
+    <pre id="run-output" aria-live="polite">Choose Run to execute supported code.</pre>
   </dialog>
 
   <!-- Local libraries and runtime -->
