@@ -1,0 +1,5 @@
+/* Main workspace sizing and overflow behavior. */
+.workspace { min-height: 0; isolation: isolate; }
+.editor-panel { min-height: 0; }
+.editor-wrap { min-height: 0; }
+.app-shell { overscroll-behavior: none; }
