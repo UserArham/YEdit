@@ -18,7 +18,7 @@ ALIASES = {"h": "c-header", "header": "c-header", "c_header": "c-header",
            "hpp": "cpp-header", "c++": "cpp", "cxx": "cpp",
            "hs": "haskell", "h-style": "fydey", "y+": "java", "y++": "cpp"}
 TOKEN_RE = re.compile(
-    r'(?P<comment>//[^\n]*|--[^\n]*|/\*[\s\S]*?\*/|#[^\n]*)'
+    r'(?P<comment>//[^\n]*|[^\n]*|/\*[\s\S]*?\*/|#[^\n]*)'
     r'|(?P<string>"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\')'
     r'|(?P<number>\b(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b)'
     r'|(?P<identifier>[A-Za-z_$][\w$]*)'
