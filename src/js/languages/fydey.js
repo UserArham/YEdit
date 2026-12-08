@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   CodeMirror.defineMode("fydey", () => {
-    const keywords = /^(?:module|import|export|public|private|protected|class|struct|interface|enum|function|func|fn|method|return|if|else|while|for|foreach|in|break|continue|switch|case|default|let|var|const|static|new|delete|try|catch|finally|throw|true|false|null|this|extends|implements|async|await|yield|type|where|use|as)$/;
+    const keywords = /^(?:module|import|export|public|private|protected|class|struct|interface|enum|function|func|fn|method|text|return|if|else|while|for|foreach|in|break|continue|switch|case|default|let|var|const|static|new|delete|try|catch|finally|throw|true|false|null|this|extends|implements|async|await|yield|type|where|use|as)$/;
     const types = /^(?:Int|Float|Double|Bool|Char|String|Void|List|Map|Array|Any|Self)$/;
     return {
       startState: () => ({ blockComment: false }),
