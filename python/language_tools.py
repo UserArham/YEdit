@@ -25,7 +25,7 @@ TOKEN_RE = re.compile(
     r'|(?P<delimiter>[{}()\[\]])'
     r'|(?P<operator>->|::|=>|==|!=|<=|>=|&&|\|\||\+\+|--|[=+\-*/%<>!&|^~?:.,;])'
 )
-HASKELL_TOKEN_RE = re.compile(TOKEN_RE.pattern.replace(r"//[^\\n]*|", r"//[^\\n]*|"))
+HASKELL_TOKEN_RE = re.compile(TOKEN_RE.pattern.replace(r"//[^\n]*|", r"//[^\n]*|--[^\n]*|"))
 
 KEYWORDS = {
     "fydey": set("module import export public private protected class struct interface enum function func fn method return if else while for foreach in break continue switch case default let var const static new delete try catch finally throw true false null this extends implements async await yield type where use as".split()),
