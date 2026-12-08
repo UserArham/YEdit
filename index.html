@@ -24,7 +24,7 @@
         <span>YEdit</span>
         <span class="brand-tag">EDITOR</span>
       </a>
-      <div class="titlebar-center" id="window-title">untitled.fydey</div>
+      <div class="titlebar-center" id="window-title">untitled.y</div>
       <div class="titlebar-actions">
         <button class="icon-button" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">◐</button>
         <button class="icon-button" id="about-button" title="About YEdit" aria-label="About YEdit">ⓘ</button>
@@ -46,7 +46,7 @@
         <label for="language-select">LANGUAGE</label>
         <select id="language-select" aria-label="Select language">
           <option value="fydey">FydeY · .fydey</option>
-          <option value="y">Y · .y</option>
+          <option value="y" selected>Y · .y</option>
           <option value="c">C · .c</option>
           <option value="cheader">C Header · .h</option>
           <option value="yp">Y+ · .yp</option>
@@ -66,7 +66,7 @@
       <aside class="sidebar">
         <div class="sidebar-heading"><span>EXPLORER</span><button id="new-file-button" title="New file">＋</button></div>
         <div class="project-label"><span class="chevron">⌄</span> YEDIT WORKSPACE</div>
-        <button class="file-entry active" id="current-file-entry"><span class="file-icon">▤</span><span id="sidebar-filename">untitled.fydey</span></button>
+        <button class="file-entry active" id="current-file-entry"><span class="file-icon">▤</span><span id="sidebar-filename">untitled.y</span></button>
         <div class="sidebar-footer">
           <div class="sidebar-footer-title">LANGUAGE FAMILY</div>
           <div class="language-info"><b>FydeY</b><span>H-style</span></div>
@@ -81,9 +81,9 @@
 
       <section class="editor-panel">
         <div class="tab-bar">
-          <div class="editor-tab active"><span class="tab-dot"></span><span id="tab-filename">untitled.fydey</span><span class="tab-close">×</span></div>
+          <div class="editor-tab active"><span class="tab-dot"></span><span id="tab-filename">untitled.y</span><span class="tab-close">×</span></div>
           <div class="tab-spacer"></div>
-          <span class="tab-language" id="tab-language">FydeY</span>
+          <span class="tab-language" id="tab-language">Y</span>
         </div>
         <div class="editor-wrap">
           <textarea id="code-editor" spellcheck="false" aria-label="Source code editor"></textarea>
@@ -93,7 +93,7 @@
     </main>
 
     <footer class="statusbar">
-      <div class="status-left"><span class="status-branch">⑂ main</span><span id="status-language">FydeY</span></div>
+      <div class="status-left"><span class="status-branch">⑂ main</span><span id="status-language">Y</span></div>
       <div class="status-right"><span id="cursor-position">Ln 1, Col 1</span><span>UTF-8</span><span>Spaces: 2</span><span class="status-ready">● Ready</span></div>
     </footer>
   </div>
