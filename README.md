@@ -10,6 +10,9 @@
 │   └── css/                 # Interface stylesheets
 ├── include/                 # Shared declarations and future include assets
 ├── libraries/               # Third-party dependency notes (CodeMirror)
+├── python/                  # Python standard-library import support
+│   ├── README.md
+│   └── stdlib.py
 ├── src/
 │   └── js/
 │       ├── core/             # Shared file utilities
@@ -78,7 +81,7 @@ python3 tools/serve.py --host 127.0.0.1 --port 8080
 
 Y, Y+, and Y++ each have independent tokenizers. FydeY has its own H-style tokenizer. Haskell uses CodeMirror's dedicated Haskell mode. These are editor syntax tools, not compilers or runtime implementations.
 
-CodeMirror 5.65.16 is currently loaded from cdnjs; see `libraries/README.md` for the dependency and offline-vendoring note.
+CodeMirror 5.65.16 is currently loaded from cdnjs; see `libraries/README.md` for the dependency and offline-vendoring note. Python tooling's requested standard-library imports are collected in `python/stdlib.py`; these modules ship with Python and require no package installation. The browser interface does not execute Python code.
 
 ## License
 
