@@ -1,0 +1,104 @@
+name: Import Pyodide runtime
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-pyodide-runtime
+  cancel-in-progress: false
+
+jobs:
+  vendor-pyodide:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and unpack the official Pyodide core distribution
+        env:
+          PYODIDE_VERSION: 0.27.7
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/pyodide-core-${PYODIDE_VERSION}.tar.bz2"
+          unpack="$RUNNER_TEMP/pyodide-core"
+          upload="$RUNNER_TEMP/upload"
+          mkdir -p "$unpack" "$upload"
+
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://github.com/pyodide/pyodide/releases/download/${PYODIDE_VERSION}/pyodide-core-${PYODIDE_VERSION}.tar.bz2" \
+            --output "$archive"
+          tar -xjf "$archive" -C "$unpack"
+
+          for filename in \
+            pyodide.js \
+            pyodide.asm.js \
+            pyodide.asm.wasm \
+            python_stdlib.zip \
+            pyodide-lock.json
+          do
+            source_file="$(find "$unpack" -type f -name "$filename" -print -quit)"
+            if [ -z "$source_file" ]; then
+              echo "::error::Required Pyodide file not found: $filename"
+              exit 1
+            fi
+            cp "$source_file" "$upload/$filename"
+            test -s "$upload/$filename"
+          done
+
+          echo "Prepared Pyodide ${PYODIDE_VERSION} core files:"
+          ls -lh "$upload"
+
+      - name: Upload runtime files through the GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          UPLOAD_DIR: ${{ runner.temp }}/upload
+        run: |
+          set -euo pipefail
+
+          for filename in \
+            pyodide.js \
+            pyodide.asm.js \
+            pyodide.asm.wasm \
+            python_stdlib.zip \
+            pyodide-lock.json
+          do
+            file="$UPLOAD_DIR/$filename"
+            path="libraries/python/runtime/$filename"
+            message="chore(python): vendor Pyodide 0.27.7 runtime
+
+          Co-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>"
+
+            existing_sha=""
+            if gh api "repos/$REPOSITORY/contents/$path?ref=main" > "$RUNNER_TEMP/current-file.json" 2>/dev/null; then
+              existing_sha="$(jq -r '.sha // empty' "$RUNNER_TEMP/current-file.json")"
+            fi
+
+            python3 - "$file" "$RUNNER_TEMP/payload.json" "$message" "$existing_sha" <<'PY'
+          import base64
+          import json
+          import sys
+
+          source_path, payload_path, message, existing_sha = sys.argv[1:]
+          with open(source_path, "rb") as source:
+              content = base64.b64encode(source.read()).decode("ascii")
+
+          payload = {
+              "message": message,
+              "content": content,
+              "branch": "main",
+          }
+          if existing_sha:
+              payload["sha"] = existing_sha
+
+          with open(payload_path, "w", encoding="utf-8") as output:
+              json.dump(payload, output)
+          PY
+
+            echo "Uploading $path ($(du -h "$file" | cut -f1))"
+            gh api --method PUT \
+              -H "Accept: application/vnd.github+json" \
+              "repos/$REPOSITORY/contents/$path" \
+              --input "$RUNNER_TEMP/payload.json" \
+              --jq '.commit.sha'
+          done
