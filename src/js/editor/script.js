@@ -209,7 +209,6 @@
       const status = report.valid_syntax === true ? "Python syntax: valid" :
         report.valid_syntax === false ? "Python syntax: errors found" :
         "Lexical inspection complete (not full compiler validation)";
-      summary.textContent = status + " · " + report.token_counts && status;
       summary.textContent = status + " · " + Object.values(report.token_counts || {}).reduce((sum, count) => sum + count, 0) + " tokens";
       output.textContent = JSON.stringify(report, null, 2);
     } catch (error) {
