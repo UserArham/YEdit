@@ -43,11 +43,11 @@ def main() -> int:
             if detect_language(filename) != language:
                 print(f"Language detection failed for {filename}")
                 return 1
-        py_report = analyze_source("import json\\nvalue = 42\\n", "python")
+        py_report = analyze_source("import json\nvalue = 42\n", "python")
         if not py_report["valid_syntax"] or "json" not in py_report["imports"]:
             print("Python AST inspection test failed.")
             return 1
-        header_report = analyze_source("#include <stdio.h>\\nint f(void) { return 0; }", "c-header")
+        header_report = analyze_source("#include <stdio.h>\nint f(void) { return 0; }", "c-header")
         if "stdio.h" not in header_report["imports"] or header_report["errors"]:
             print("C header inspection test failed.")
             return 1
