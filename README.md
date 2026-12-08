@@ -39,7 +39,7 @@ FydeY's H-style syntax is its own language mode; it is not Haskell. Haskell is p
 
 ## Technical notes
 
-Y, Y+, and Y++ each have their own explicit C-family grammar configuration; they share CodeMirror's underlying C-like tokenizer but do not share the same language keyword/type configuration. FydeY has a separate custom tokenizer. Haskell uses its own dedicated Haskell parser mode.
+Y, Y+, and Y++ each have independent tokenizers with language-specific keywords, types, literals, and operators. FydeY has its own H-style tokenizer. Haskell uses CodeMirror's dedicated Haskell parser mode. These are separate language implementations rather than one shared C-like mode.
 
 ## License
 
