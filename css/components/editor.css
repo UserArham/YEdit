@@ -1,5 +1,0 @@
-/* CodeMirror editing surface and selection details. */
-.editor-wrap .CodeMirror { font-variant-ligatures: none; }
-.CodeMirror pre { padding-right: 18px; }
-.CodeMirror-line::selection, .CodeMirror-line > span::selection { background: var(--selection); }
-.CodeMirror-scroll { scrollbar-width: thin; }
