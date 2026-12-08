@@ -36,7 +36,7 @@
         <button class="toolbar-button" id="new-button"><span>＋</span> New</button>
         <button class="toolbar-button" id="open-button"><span>↥</span> Open</button>
         <button class="toolbar-button primary" id="save-button"><span>↓</span> Save</button>
-        <input id="file-input" type="file" accept=".fydey,.y,.yp,.ypp,.txt" hidden>
+        <input id="file-input" type="file" accept=".fydey,.y,.c,.h,.yp,.java,.ypp,.cpp,.cc,.cxx,.hpp,.hh,.hs,.lhs,.py,.txt" hidden>
       </div>
       <div class="toolbar-divider"></div>
       <div class="toolbar-group language-picker">
@@ -44,9 +44,15 @@
         <select id="language-select" aria-label="Select language">
           <option value="fydey">FydeY · .fydey</option>
           <option value="y">Y · .y</option>
+          <option value="c">C · .c</option>
+          <option value="cheader">C Header · .h</option>
           <option value="yp">Y+ · .yp</option>
+          <option value="java">Java · .java</option>
           <option value="ypp">Y++ · .ypp</option>
+          <option value="cpp">C++ · .cpp</option>
+          <option value="cppheader">C++ Header · .hpp</option>
           <option value="haskell">Haskell · .hs</option>
+          <option value="python">Python · .py</option>
         </select>
       </div>
       <div class="toolbar-spacer"></div>
@@ -98,6 +104,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/haskell/haskell.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
   <script src="src/js/core/file-tools.js"></script>
   <script src="src/js/editor/commands.js"></script>
   <script src="src/js/languages/fydey.js"></script>
