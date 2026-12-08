@@ -9,6 +9,7 @@ COPY index.html /usr/share/nginx/html/index.html
 COPY assets/ /usr/share/nginx/html/assets/
 COPY src/ /usr/share/nginx/html/src/
 COPY libraries/ /usr/share/nginx/html/libraries/
+COPY include/ /usr/share/nginx/html/include/
 
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
