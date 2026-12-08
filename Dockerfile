@@ -10,6 +10,7 @@ COPY assets/ /usr/share/nginx/html/assets/
 COPY src/ /usr/share/nginx/html/src/
 COPY libraries/ /usr/share/nginx/html/libraries/
 COPY include/ /usr/share/nginx/html/include/
+COPY python/ /usr/share/nginx/html/python/
 
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
