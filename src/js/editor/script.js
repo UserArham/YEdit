@@ -261,34 +261,20 @@
     output.textContent = "";
     $("run-dialog").showModal();
     try {
-      if (currentLanguage === "fydey") {
-        const lines = source.split(/\r?\n/);
-        const results = [];
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].trim();
-          if (!line || line.startsWith("//")) continue;
-          const match = line.match(/^text\s*:\s*"((?:[^"\\]|\\.)*)"\s*;?$/);
-          if (!match) throw new Error("Line " + (i + 1) + ': expected text: "your message"');
-          results.push(match[1].replace(/\\n/g, "\n").replace(/\\t/g, "\t").replace(/\\r/g, "\r").replace(/\\"/g, '"').replace(/\\\\/g, "\\"));
-        }
-        output.textContent = results.join("\n");
-        summary.textContent = "Finished · FydeY text output";
-      } else if (currentLanguage === "python") {
-        const runtime = await getPythonAnalyzer();
-        runtime.runPython("import sys, io\n_yedit_stdout = io.StringIO()\n_yedit_old_stdout = sys.stdout\nsys.stdout = _yedit_stdout");
-        try {
-          await runtime.runPythonAsync(source);
-          output.textContent = runtime.runPython("_yedit_stdout.getvalue()");
-          summary.textContent = "Finished · Python (Pyodide)";
-        } finally {
-          runtime.runPython("sys.stdout = _yedit_old_stdout");
-        }
-      } else {
-        summary.textContent = "Runtime unavailable";
-        output.textContent = "YEdit does not currently include a browser compiler/runtime for " +
-          (languages[currentLanguage]?.name || currentLanguage) +
-          ". The code is still editable and can be analyzed, but Run cannot execute this language yet.";
+      if (currentLanguage !== "fydey") {
+        throw new Error("Run output is currently available for FydeY only.");
       }
+      const lines = source.split(/\r?\n/);
+      const results = [];
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line || line.startsWith("//")) continue;
+        const match = line.match(/^text\s*:\s*"((?:[^"\\]|\\.)*)"\s*;?$/);
+        if (!match) throw new Error("Line " + (i + 1) + ': expected text: "your message"');
+        results.push(match[1].replace(/\\n/g, "\n").replace(/\\t/g, "\t").replace(/\\r/g, "\r").replace(/\\"/g, '"').replace(/\\\\/g, "\\"));
+      }
+      output.textContent = results.join("\n");
+      summary.textContent = "Finished · FydeY text output";
     } catch (error) {
       summary.textContent = "Program stopped with an error.";
       output.textContent = error && error.message ? error.message : String(error);
