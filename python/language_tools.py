@@ -25,6 +25,8 @@ TOKEN_RE = re.compile(
     r'|(?P<delimiter>[{}()\[\]])'
     r'|(?P<operator>->|::|=>|==|!=|<=|>=|&&|\|\||\+\+|--|[=+\-*/%<>!&|^~?:.,;])'
 )
+HASKELL_TOKEN_RE = re.compile(TOKEN_RE.pattern.replace(r"//[^\\n]*|", r"//[^\\n]*|--[^\\n]*|"))
+
 KEYWORDS = {
     "fydey": set("module import export public private protected class struct interface enum function func fn method return if else while for foreach in break continue switch case default let var const static new delete try catch finally throw true false null this extends implements async await yield type where use as".split()),
     "y": set("auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while".split()),
@@ -48,7 +50,8 @@ def detect_language(filename: str, fallback: Optional[str] = None) -> Optional[s
 def tokenize_source(source: str, language: str) -> List[Dict[str, Any]]:
     lang = ALIASES.get(language.lower(), language.lower())
     tokens = []
-    for match in TOKEN_RE.finditer(source):
+    pattern = HASKELL_TOKEN_RE if lang == "haskell" else TOKEN_RE
+    for match in pattern.finditer(source):
         kind, value = match.lastgroup or "other", match.group()
         if kind == "identifier":
             kind = "keyword" if value in KEYWORDS.get(lang, set()) else "identifier"
