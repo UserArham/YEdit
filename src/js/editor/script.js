@@ -13,10 +13,19 @@
       "    public static void main(String[] args) {", "        String message = \"Hello from Y+!\";",
       "        System.out.println(message);", "    }", "}"
     ].join("\n"),
+    java: [
+      "// Java example", "public class HelloWorld {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(\"Hello from Java!\");", "    }", "}"
+    ].join("\n"),
     ypp: [
       "// Y++ — C++ language syntax", "#include <iostream>", "#include <string>", "",
       "int main() {", "    std::string message = \"Hello from Y++!\";",
       "    std::cout << message << std::endl;", "    return 0;", "}"
+    ].join("\n"),
+    cpp: [
+      "// C++ example", "#include <iostream>", "", "int main() {",
+      "    std::cout << \"Hello from C++!\" << std::endl;", "    return 0;", "}"
     ].join("\n"),
     haskell: [
       "-- Haskell — functional language syntax", "module Main where", "",
