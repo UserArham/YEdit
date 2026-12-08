@@ -8,7 +8,7 @@
     ].join("\n"),
     y: [
       "// Y — C language syntax", "#include <stdio.h>", "", "int main(void) {",
-      "    const char *message = \"Hello from Y!\";", "    printf(\"%s\\n\", message);",
+      "    const char *message = \"Hello from Y!\";", "    printf(\"%s\n\", message);",
       "    return 0;", "}"
     ].join("\n"),
     yp: [
@@ -178,7 +178,7 @@
           if (!response.ok) throw new Error("Could not load python/" + filename + " (" + response.status + ").");
           runtime.FS.writeFile("/home/pyodide/python/" + filename, await response.text());
         }
-        await runtime.runPythonAsync("import sys\\nsys.path.insert(0, '/home/pyodide')\\nfrom python.language_tools import analyze_source");
+        await runtime.runPythonAsync("import sys\nsys.path.insert(0, '/home/pyodide')\nfrom python.language_tools import analyze_source");
         return runtime;
       })();
     }
@@ -203,7 +203,7 @@
       runtime.globals.set("yedit_language", analysisLanguage);
       runtime.globals.set("yedit_filename", currentFilename);
       const result = await runtime.runPythonAsync(
-        "import json\\njson.dumps(analyze_source(yedit_source, yedit_language, yedit_filename), ensure_ascii=False)"
+        "import json\njson.dumps(analyze_source(yedit_source, yedit_language, yedit_filename), ensure_ascii=False)"
       );
       const report = JSON.parse(result);
       const status = report.valid_syntax === true ? "Python syntax: valid" :
