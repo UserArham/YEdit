@@ -66,10 +66,10 @@ int main() {
     styleActiveLine: true,
     matchBrackets: true,
     autofocus: true,
-    mode: "text/x-c++src",
+    mode: "fydey",
     extraKeys: {
       "Ctrl-S": saveFile,
-      "Cmd-S": saveFile,
+      "Cmd-S": saveFile,\n      "Ctrl-/": "toggleComment",\n      "Cmd-/": "toggleComment",
       Tab(cm) {
         if (cm.somethingSelected()) cm.indentSelection("add");
         else cm.replaceSelection(" ".repeat(cm.getOption("indentUnit")), "end");
@@ -96,7 +96,7 @@ int main() {
     const language = languages[key] || languages.fydey;
     currentLanguage = key;
     languageSelect.value = key;
-    editor.setOption("mode", language.mode);
+    editor.setOption("mode", language.mode);\n    editor.setOption("indentUnit", key === "fydey" || key === "haskell" ? 2 : 4);\n    editor.setOption("tabSize", key === "fydey" || key === "haskell" ? 2 : 4);
     $("tab-language").textContent = language.name;
     $("status-language").textContent = language.name;
     if (resetName || !currentFilename || currentFilename.startsWith("untitled.")) {
