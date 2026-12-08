@@ -86,9 +86,11 @@ python3 tools/serve.py --host 127.0.0.1 --port 8080
 
 - `*.fydey`
 - `*.y`
-- `*.yp`
-- `*.ypp`
-- `*.hs`
+- `*.c`, `*.h`
+- `*.yp`, `*.java`
+- `*.ypp`, `*.cpp`, `*.cc`, `*.cxx`, `*.hpp`, `*.hh`
+- `*.hs`, `*.lhs`
+- `*.py`
 
 ## Technical notes
 
