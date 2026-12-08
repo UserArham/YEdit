@@ -19,3 +19,8 @@ dialog { max-height: min(80vh, 560px); overflow: auto; }
   font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 #analyze-button:disabled { opacity: .65; cursor: progress; }
+
+
+/* Run output and execution controls. */
+#run-button:disabled { opacity: .65; cursor: progress; }
+#example-button { white-space: nowrap; }
