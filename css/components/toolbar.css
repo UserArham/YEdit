@@ -1,0 +1,5 @@
+/* Toolbar controls and language selector. */
+.toolbar { position: relative; z-index: 1; }
+.toolbar-button:active { transform: translateY(1px); }
+.language-picker select { max-width: min(190px, 34vw); text-overflow: ellipsis; }
+.save-state { white-space: nowrap; }
