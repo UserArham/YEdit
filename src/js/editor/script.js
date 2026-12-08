@@ -22,22 +22,22 @@
       "-- Haskell — functional language syntax", "module Main where", "",
       "main :: IO ()", "main = do", "  let message = \"Hello from Haskell!\"",
       "  putStrLn message"
-    ].join("\\n"),
+    ].join("\n"),
     c: [
       "/* C example */", "#include <stdio.h>", "", "int main(void) {",
       "    puts(\"Hello from C!\");", "    return 0;", "}"
-    ].join("\\n"),
+    ].join("\n"),
     cheader: [
       "/* C header example */", "#ifndef GREETING_H", "#define GREETING_H", "",
       "const char *greeting(void);", "", "#endif"
-    ].join("\\n"),
+    ].join("\n"),
     cppheader: [
       "// C++ header example", "#pragma once", "#include <string>", "",
       "std::string greeting();"
-    ].join("\\n"),
+    ].join("\n"),
     python: [
       "# Python example", 'message = "Hello from Python!"', "print(message)"
-    ].join("\\n")
+    ].join("\n")
   };
 
   const languages = {
@@ -251,16 +251,16 @@
     $("run-dialog").showModal();
     try {
       if (currentLanguage === "fydey") {
-        const lines = source.split(/\\r?\\n/);
+        const lines = source.split(/\r?\n/);
         const results = [];
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i].trim();
           if (!line || line.startsWith("//")) continue;
-          const match = line.match(/^text\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"\\s*;?$/);
-          if (!match) throw new Error("Line " + (i + 1) + ": expected text: \"your message\"");
-          results.push(match[1].replace(/\\\\n/g, "\\n").replace(/\\\\t/g, "\\t").replace(/\\\\r/g, "\\r").replace(/\\\\"/g, '"').replace(/\\\\\\\\/g, "\\\\"));
+          const match = line.match(/^text\s*:\s*"((?:[^"\\]|\\.)*)"\s*;?$/);
+          if (!match) throw new Error("Line " + (i + 1) + ': expected text: "your message"');
+          results.push(match[1].replace(/\\n/g, "\n").replace(/\\t/g, "\t").replace(/\\r/g, "\r").replace(/\\"/g, '"').replace(/\\\\/g, "\\"));
         }
-        output.textContent = results.join("\\n");
+        output.textContent = results.join("\n");
         summary.textContent = "Finished · FydeY text output";
       } else if (currentLanguage === "python") {
         const runtime = await getPythonAnalyzer();
