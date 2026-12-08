@@ -1,0 +1,168 @@
+(() => {
+  "use strict";
+
+  const examples = {
+    fydey: [
+      "// FydeY — H-style syntax", "module HelloWorld;", "", "import System;", "",
+      "function main() {", "  let message = \"Hello from FydeY!\";", "  print(message);", "}"
+    ].join("\n"),
+    y: [
+      "// Y — C language syntax", "#include <stdio.h>", "", "int main(void) {",
+      "    const char *message = \"Hello from Y!\";", "    printf(\"%s\\n\", message);",
+      "    return 0;", "}"
+    ].join("\n"),
+    yp: [
+      "// Y+ — Java language syntax", "public class HelloWorld {",
+      "    public static void main(String[] args) {", "        String message = \"Hello from Y+!\";",
+      "        System.out.println(message);", "    }", "}"
+    ].join("\n"),
+    ypp: [
+      "// Y++ — C++ language syntax", "#include <iostream>", "#include <string>", "",
+      "int main() {", "    std::string message = \"Hello from Y++!\";",
+      "    std::cout << message << std::endl;", "    return 0;", "}"
+    ].join("\n"),
+    haskell: [
+      "-- Haskell — functional language syntax", "module Main where", "",
+      "main :: IO ()", "main = do", "  let message = \"Hello from Haskell!\"",
+      "  putStrLn message"
+    ].join("\n")
+  };
+
+  const languages = {
+    fydey: { name: "FydeY", extension: ".fydey", mode: "fydey", indent: 2 },
+    y: { name: "Y", extension: ".y", mode: "y-c", indent: 4 },
+    yp: { name: "Y+", extension: ".yp", mode: "y-java", indent: 4 },
+    ypp: { name: "Y++", extension: ".ypp", mode: "y-cpp", indent: 4 },
+    haskell: { name: "Haskell", extension: ".hs", mode: "text/x-haskell", indent: 2 }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const languageSelect = $("language-select");
+  const fileInput = $("file-input");
+  const saveState = $("save-state");
+  let currentLanguage = "fydey";
+  let currentFilename = "untitled.fydey";
+  let isDirty = false;
+
+  const editor = CodeMirror.fromTextArea($("code-editor"), {
+    lineNumbers: true,
+    lineWrapping: false,
+    indentUnit: 2,
+    tabSize: 2,
+    indentWithTabs: false,
+    styleActiveLine: true,
+    matchBrackets: true,
+    autofocus: true,
+    mode: "fydey",
+    extraKeys: {
+      "Ctrl-S": saveFile,
+      "Cmd-S": saveFile,
+      "Ctrl-/": "toggleComment",
+      "Cmd-/": "toggleComment",
+      "Ctrl-Shift-D": "duplicateLine",
+      "Cmd-Shift-D": "duplicateLine",
+      "Ctrl-Shift-K": "deleteLine",
+      "Cmd-Shift-K": "deleteLine",
+      Tab(cm) {
+        if (cm.somethingSelected()) cm.indentSelection("add");
+        else cm.replaceSelection(" ".repeat(cm.getOption("indentUnit")), "end");
+      }
+    }
+  });
+
+  function setDirty(dirty) {
+    isDirty = dirty;
+    saveState.classList.toggle("unsaved", dirty);
+    saveState.innerHTML = dirty ? "<i></i> Unsaved changes" : "<i></i> All changes saved";
+    $("welcome-hint").hidden = editor.getValue().length > 0;
+  }
+
+  function updateFilename(name) {
+    currentFilename = name;
+    $("window-title").textContent = name;
+    $("sidebar-filename").textContent = name;
+    $("tab-filename").textContent = name;
+  }
+
+  function setLanguage(key, resetName) {
+    const language = languages[key] || languages.fydey;
+    currentLanguage = key;
+    languageSelect.value = key;
+    editor.setOption("mode", language.mode);
+    editor.setOption("indentUnit", language.indent);
+    editor.setOption("tabSize", language.indent);
+    $("tab-language").textContent = language.name;
+    $("status-language").textContent = language.name;
+    if (resetName || !currentFilename || currentFilename.startsWith("untitled.")) {
+      updateFilename("untitled" + language.extension);
+    }
+  }
+
+  function saveFile() {
+    window.YEditFileTools.downloadText(currentFilename, editor.getValue());
+    setDirty(false);
+  }
+
+  function openFile(file) {
+    if (!file) return;
+    const extension = window.YEditFileTools.extensionOf(file.name).slice(1);
+    const key = Object.keys(languages).find((item) => languages[item].extension.slice(1) === extension);
+    const reader = new FileReader();
+    reader.onload = () => {
+      editor.setValue(String(reader.result || ""));
+      if (key) setLanguage(key, false);
+      updateFilename(file.name);
+      setDirty(false);
+      editor.focus();
+    };
+    reader.onerror = () => alert("YEdit couldn't read that file.");
+    reader.readAsText(file);
+  }
+
+  function newFile() {
+    if (isDirty && !confirm("Discard unsaved changes and create a new file?")) return;
+    editor.setValue("");
+    updateFilename("untitled" + languages[currentLanguage].extension);
+    setDirty(false);
+    editor.focus();
+  }
+
+  languageSelect.addEventListener("change", () => {
+    const next = languageSelect.value;
+    const previousExtension = languages[currentLanguage].extension;
+    const nextExtension = languages[next].extension;
+    setLanguage(next, false);
+    if (currentFilename.endsWith(previousExtension)) {
+      updateFilename(currentFilename.slice(0, -previousExtension.length) + nextExtension);
+    }
+    setDirty(true);
+    editor.focus();
+  });
+
+  $("new-button").addEventListener("click", newFile);
+  $("new-file-button").addEventListener("click", newFile);
+  $("open-button").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", (event) => {
+    openFile(event.target.files && event.target.files[0]);
+    fileInput.value = "";
+  });
+  $("save-button").addEventListener("click", saveFile);
+  $("theme-toggle").addEventListener("click", () => document.body.classList.toggle("light"));
+  $("about-button").addEventListener("click", () => $("about-dialog").showModal());
+  $("close-about").addEventListener("click", () => $("about-dialog").close());
+  $("about-dialog").addEventListener("click", (event) => {
+    if (event.target === $("about-dialog")) $("about-dialog").close();
+  });
+
+  editor.on("change", () => setDirty(true));
+  editor.on("cursorActivity", () => {
+    const cursor = editor.getCursor();
+    $("cursor-position").textContent = "Ln " + (cursor.line + 1) + ", Col " + (cursor.ch + 1);
+  });
+  editor.on("inputRead", () => { $("welcome-hint").hidden = editor.getValue().length > 0; });
+
+  setLanguage("fydey", true);
+  editor.setValue(examples.fydey);
+  setDirty(false);
+  editor.focus();
+})();
