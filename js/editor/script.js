@@ -30,9 +30,9 @@
 
   const languages = {
     fydey: { name: "FydeY", extension: ".fydey", mode: "fydey", indent: 2 },
-    y: { name: "Y", extension: ".y", mode: "text/x-y-c", indent: 4 },
-    yp: { name: "Y+", extension: ".yp", mode: "text/x-y-java", indent: 4 },
-    ypp: { name: "Y++", extension: ".ypp", mode: "text/x-y-cpp", indent: 4 },
+    y: { name: "Y", extension: ".y", mode: "y-c", indent: 4 },
+    yp: { name: "Y+", extension: ".yp", mode: "y-java", indent: 4 },
+    ypp: { name: "Y++", extension: ".ypp", mode: "y-cpp", indent: 4 },
     haskell: { name: "Haskell", extension: ".hs", mode: "text/x-haskell", indent: 2 }
   };
 
