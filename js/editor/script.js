@@ -2,59 +2,38 @@
   "use strict";
 
   const examples = {
-    fydey: \`// FydeY — H-style syntax
-module HelloWorld;
-
-import System;
-
-function main() {
-  let message = "Hello from FydeY!";
-  print(message);
-}
-\`,
-    y: \`// Y — C language syntax
-#include <stdio.h>
-
-int main(void) {
-    const char *message = "Hello from Y!";
-    printf("%s\\\\n", message);
-    return 0;
-}
-\`,
-    yp: \`// Y+ — Java language syntax
-public class HelloWorld {
-    public static void main(String[] args) {
-        String message = "Hello from Y+!";
-        System.out.println(message);
-    }
-}
-\`,
-    ypp: \`// Y++ — C++ language syntax
-#include <iostream>
-#include <string>
-
-int main() {
-    std::string message = "Hello from Y++!";
-    std::cout << message << std::endl;
-    return 0;
-}
-\`,
-    haskell: \`-- Haskell — functional language syntax
-module Main where
-
-main :: IO ()
-main = do
-  let message = "Hello from Haskell!"
-  putStrLn message
-\`
+    fydey: [
+      "// FydeY — H-style syntax", "module HelloWorld;", "", "import System;", "",
+      "function main() {", "  let message = \"Hello from FydeY!\";", "  print(message);", "}"
+    ].join("\n"),
+    y: [
+      "// Y — C language syntax", "#include <stdio.h>", "", "int main(void) {",
+      "    const char *message = \"Hello from Y!\";", "    printf(\"%s\\n\", message);",
+      "    return 0;", "}"
+    ].join("\n"),
+    yp: [
+      "// Y+ — Java language syntax", "public class HelloWorld {",
+      "    public static void main(String[] args) {", "        String message = \"Hello from Y+!\";",
+      "        System.out.println(message);", "    }", "}"
+    ].join("\n"),
+    ypp: [
+      "// Y++ — C++ language syntax", "#include <iostream>", "#include <string>", "",
+      "int main() {", "    std::string message = \"Hello from Y++!\";",
+      "    std::cout << message << std::endl;", "    return 0;", "}"
+    ].join("\n"),
+    haskell: [
+      "-- Haskell — functional language syntax", "module Main where", "",
+      "main :: IO ()", "main = do", "  let message = \"Hello from Haskell!\"",
+      "  putStrLn message"
+    ].join("\n")
   };
 
   const languages = {
-    fydey: { name: "FydeY", extension: ".fydey", mode: "fydey", comment: "//", indent: 2 },
-    y: { name: "Y", extension: ".y", mode: "text/x-y-c", comment: "//", indent: 4 },
-    yp: { name: "Y+", extension: ".yp", mode: "text/x-y-java", comment: "//", indent: 4 },
-    ypp: { name: "Y++", extension: ".ypp", mode: "text/x-y-cpp", comment: "//", indent: 4 },
-    haskell: { name: "Haskell", extension: ".hs", mode: "text/x-haskell", comment: "--", indent: 2 }
+    fydey: { name: "FydeY", extension: ".fydey", mode: "fydey", indent: 2 },
+    y: { name: "Y", extension: ".y", mode: "text/x-y-c", indent: 4 },
+    yp: { name: "Y+", extension: ".yp", mode: "text/x-y-java", indent: 4 },
+    ypp: { name: "Y++", extension: ".ypp", mode: "text/x-y-cpp", indent: 4 },
+    haskell: { name: "Haskell", extension: ".hs", mode: "text/x-haskell", indent: 2 }
   };
 
   const $ = (id) => document.getElementById(id);
@@ -182,7 +161,7 @@ main = do
   editor.on("change", () => setDirty(true));
   editor.on("cursorActivity", () => {
     const cursor = editor.getCursor();
-    $("cursor-position").textContent = \`Ln \${cursor.line + 1}, Col \${cursor.ch + 1}\`;
+    $("cursor-position").textContent = "Ln " + (cursor.line + 1) + ", Col " + (cursor.ch + 1);
   });
   editor.on("inputRead", () => { $("welcome-hint").hidden = editor.getValue().length > 0; });
 
