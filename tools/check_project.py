@@ -30,6 +30,31 @@ def main() -> int:
             print(f"Invalid Python source in {name}: {error}")
             return 1
 
+    sys.path.insert(0, str(ROOT))
+    try:
+        from python import analyze_source, detect_language
+        expected = {
+            "demo.y": "y", "demo.c": "c", "demo.h": "c-header",
+            "demo.cpp": "cpp", "demo.hpp": "cpp-header",
+            "demo.java": "java", "demo.hs": "haskell",
+            "demo.fydey": "fydey", "demo.py": "python",
+        }
+        for filename, language in expected.items():
+            if detect_language(filename) != language:
+                print(f"Language detection failed for {filename}")
+                return 1
+        py_report = analyze_source("import json\\nvalue = 42\\n", "python")
+        if not py_report["valid_syntax"] or "json" not in py_report["imports"]:
+            print("Python AST inspection test failed.")
+            return 1
+        header_report = analyze_source("#include <stdio.h>\\nint f(void) { return 0; }", "c-header")
+        if "stdio.h" not in header_report["imports"] or header_report["errors"]:
+            print("C header inspection test failed.")
+            return 1
+    except (ImportError, ValueError, re.error) as error:
+        print(f"Python language tooling test failed: {error}")
+        return 1
+
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     references = re.findall(r'''(?:src|href)=["']([^"']+)["']''', html)
     missing = []
