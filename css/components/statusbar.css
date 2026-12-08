@@ -1,4 +1,0 @@
-/* Status bar layout and metadata. */
-.statusbar { position: relative; z-index: 2; user-select: none; }
-.status-left span, .status-right span { white-space: nowrap; }
-.status-ready { font-weight: 650; }
