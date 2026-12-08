@@ -5,7 +5,7 @@
     fydey: ['// English-like FydeY output', '', 'text: "Hello, world!"'].join("\n"),
     y: [
       "// Y — C language syntax", "#include <stdio.h>", "", "int main(void) {",
-      "    const char *message = \"Hello from Y!\";", "    printf(\"%s\n\", message);",
+      "    const char *message = \"Hello from Y!\";", "    printf(\"Hello from Y!\\n\");",
       "    return 0;", "}"
     ].join("\n"),
     yp: [
@@ -67,8 +67,8 @@
   const languageSelect = $("language-select");
   const fileInput = $("file-input");
   const saveState = $("save-state");
-  let currentLanguage = "fydey";
-  let currentFilename = "untitled.fydey";
+  let currentLanguage = "y";
+  let currentFilename = "untitled.y";
   let isDirty = false;
 
   const editor = CodeMirror.fromTextArea($("code-editor"), {
@@ -120,6 +120,8 @@
     editor.setOption("tabSize", language.indent);
     $("tab-language").textContent = language.name;
     $("status-language").textContent = language.name;
+    $("run-button").disabled = key !== "fydey";
+    $("run-button").title = key === "fydey" ? "Run FydeY output" : "Run is currently available for FydeY only";
     if (resetName || !currentFilename || currentFilename.startsWith("untitled.")) {
       updateFilename("untitled" + language.extension);
     }
@@ -315,8 +317,8 @@
   });
   editor.on("inputRead", () => { $("welcome-hint").hidden = editor.getValue().length > 0; });
 
-  setLanguage("fydey", true);
-  editor.setValue(examples.fydey);
+  setLanguage("y", true);
+  editor.setValue(examples.y);
   setDirty(false);
   editor.focus();
 })();
