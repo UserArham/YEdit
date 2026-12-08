@@ -7,7 +7,7 @@ PORT ?= 8080
 .PHONY: help serve check docker-build docker-run clean
 
 help:
-	@printf '%s\n' 'YEdit development commands:' '  make serve        Run the local development server' '  make check        Check JavaScript syntax and project paths' '  make docker-build Build the Docker image' '  make docker-run   Run YEdit on http://localhost:$(PORT)' '  make clean        Remove local build/cache artifacts'
+	@printf '%s\n' 'YEdit development commands:' '  make serve        Run the local development server' '  make check        Validate project folders and local asset paths' '  make docker-build Build the Docker image' '  make docker-run   Run YEdit on http://localhost:$(PORT)' '  make clean        Remove local build/cache artifacts'
 
 serve:
 	$(PYTHON) tools/serve.py --host 0.0.0.0 --port $(PORT)
