@@ -36,6 +36,7 @@
         <button class="toolbar-button" id="new-button"><span>＋</span> New</button>
         <button class="toolbar-button" id="open-button"><span>↥</span> Open</button>
         <button class="toolbar-button primary" id="save-button"><span>↓</span> Save</button>
+        <button class="toolbar-button" id="analyze-button" title="Analyze current source with Python">Analyze</button>
         <input id="file-input" type="file" accept=".fydey,.y,.c,.h,.yp,.java,.ypp,.cpp,.cc,.cxx,.hpp,.hh,.hs,.lhs,.py,.txt" hidden>
       </div>
       <div class="toolbar-divider"></div>
@@ -103,6 +104,13 @@
     <small>YEdit · Apache-2.0</small>
   </dialog>
 
+  <dialog id="analysis-dialog" class="analysis-dialog">
+    <div class="dialog-head"><strong>Python source analysis</strong><button id="close-analysis" aria-label="Close">×</button></div>
+    <p id="analysis-summary">Ready to analyze the current file.</p>
+    <pre id="analysis-output" aria-live="polite">Choose Analyze to inspect this file.</pre>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pyodide/0.27.7/full/pyodide.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/haskell/haskell.min.js"></script>
