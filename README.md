@@ -1,6 +1,6 @@
 # YEdit
 
-**YEdit** is a browser-based editor for the FydeY language family, with separate language modes for FydeY, Y, Y+, Y++, and Haskell.
+**YEdit** is a browser-based editor for FydeY, Y, C, C headers, Y+, Java, Y++, C++, C++ headers, Haskell, and Python, with companion Python tools for safe source inspection.
 
 ## Project layout
 
@@ -12,6 +12,9 @@
 ├── libraries/               # Third-party dependency notes (CodeMirror)
 ├── python/                  # Python standard-library import support
 │   ├── README.md
+│   ├── __init__.py
+│   ├── cli.py
+│   ├── language_tools.py
 │   └── stdlib.py
 ├── src/
 │   └── js/
@@ -32,12 +35,14 @@
 | Editor language | File extension | Implementation |
 |---|---|---|
 | FydeY | `.fydey` | Dedicated H-style tokenizer and syntax rules |
-| Y | `.y` | Independent C tokenizer |
-| Y+ | `.yp` | Independent Java tokenizer |
-| Y++ | `.ypp` | Independent C++ tokenizer |
-| Haskell | `.hs` | CodeMirror's dedicated Haskell mode |
+| Y | `.y` | C-style Y tokenizer |
+| C / C header | `.c`, `.h` | C tokenizer; header extension recognized separately |
+| Y+ / Java | `.yp`, `.java` | Java tokenizer |
+| Y++ / C++ / C++ header | `.ypp`, `.cpp`, `.hpp` | C++ tokenizer; header extension recognized separately |
+| Haskell | `.hs`, `.lhs` | CodeMirror's dedicated Haskell mode |
+| Python | `.py` | CodeMirror Python highlighting and Python AST inspection tool |
 
-FydeY's H-style syntax is its own language mode; it is not Haskell. Haskell is a separate language option.
+FydeY's H-style syntax is its own language mode; it is not Haskell. Haskell is a separate language option. C headers use `.h`, C++ headers use `.hpp` / `.hh`, and regular C/C++ sources use `.c` / `.cpp`.
 
 ## Development
 
@@ -47,11 +52,19 @@ Requirements: Python 3.9+ for the local server and checks. Docker is optional.
 |---|---|
 | `make serve` | Start the development server at `http://localhost:8080` |
 | `make check` | Validate required directories and local references in `index.html` |
+| `make inspect FILE=path/to/file.cpp` | Inspect a source file using the Python tooling |
 | `make docker-build` | Build the `yedit:local` image |
 | `make docker-run` | Run the container on port 8080 |
 | `make clean` | Remove Python cache artifacts |
 
 You can override the port with `make serve PORT=9000` or `make docker-run PORT=9000`.
+
+Inspect a source file without executing it:
+
+```sh
+python3 -m python.cli path/to/source.cpp --tokens
+python3 -m python.cli path/to/module.py
+```
 
 Without Make, start the server with:
 
@@ -81,7 +94,7 @@ python3 tools/serve.py --host 127.0.0.1 --port 8080
 
 Y, Y+, and Y++ each have independent tokenizers. FydeY has its own H-style tokenizer. Haskell uses CodeMirror's dedicated Haskell mode. These are editor syntax tools, not compilers or runtime implementations.
 
-CodeMirror 5.65.16 is currently loaded from cdnjs; see `libraries/README.md` for the dependency and offline-vendoring note. Python tooling's requested standard-library imports are collected in `python/stdlib.py`; these modules ship with Python and require no package installation. The browser interface does not execute Python code.
+CodeMirror 5.65.16 is currently loaded from cdnjs; see `libraries/README.md` for the dependency and offline-vendoring note. Python's requested standard-library imports are in `python/stdlib.py`. The `python` package parses Python with `ast` and performs lightweight lexical/include/import/delimiter inspection for Y, C, C headers, C++, C++ headers, Java, FydeY, and Haskell. It reads source as text and never executes it. Non-Python inspection is not a compiler or full grammar parser. The static browser interface provides highlighting and file editing; it does not execute Python or compile other languages.
 
 ## License
 
