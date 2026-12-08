@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REQUIRED_DIRS = ("assets", "src", "libraries", "tools", "include")
+REQUIRED_DIRS = ("assets", "src", "libraries", "tools", "include", "python")
 
 
 def main() -> int:
