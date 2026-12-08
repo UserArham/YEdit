@@ -3,7 +3,7 @@
 
   const examples = {
     fydey: [
-      "// FydeY — H-style syntax", "module HelloWorld;", "", "import System;", "",
+      "module HelloWorld;", "", "import System;", "",
       "function main() {", "  let message = \"Hello from FydeY!\";", "  print(message);", "}"
     ].join("\n"),
     y: [
