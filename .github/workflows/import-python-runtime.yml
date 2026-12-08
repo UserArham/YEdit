@@ -14,12 +14,6 @@ jobs:
   vendor-pyodide:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out main
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
-
       - name: Download and unpack the official Pyodide core distribution
         env:
           PYODIDE_VERSION: 0.27.7
@@ -27,7 +21,7 @@ jobs:
           set -euo pipefail
           archive="$RUNNER_TEMP/pyodide-core-${PYODIDE_VERSION}.tar.bz2"
           unpack="$RUNNER_TEMP/pyodide-core"
-          mkdir -p "$unpack" libraries/python/runtime
+          mkdir -p "$unpack" "$RUNNER_TEMP/upload"
 
           curl --fail --location --retry 3 --retry-delay 2 \
             "https://github.com/pyodide/pyodide/releases/download/${PYODIDE_VERSION}/pyodide-core-${PYODIDE_VERSION}.tar.bz2" \
@@ -46,23 +40,53 @@ jobs:
               echo "::error::Required Pyodide file not found: $filename"
               exit 1
             fi
-            cp "$source_file" "libraries/python/runtime/$filename"
-            test -s "libraries/python/runtime/$filename"
+            cp "$source_file" "$RUNNER_TEMP/upload/$filename"
+            test -s "$RUNNER_TEMP/upload/$filename"
           done
 
-          printf '%s\n' "Imported Pyodide ${PYODIDE_VERSION} core files:"
-          ls -lh libraries/python/runtime/
+          echo "Prepared Pyodide ${PYODIDE_VERSION} core files:"
+          ls -lh "$RUNNER_TEMP/upload"
 
-      - name: Commit runtime files
+      - name: Upload runtime files through the GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          UPLOAD_DIR: ${{ runner.temp }}/upload
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add libraries/python/runtime/
-          if git diff --cached --quiet; then
-            echo "Pyodide runtime is already up to date."
-            exit 0
-          fi
-          git commit -m "chore(python): vendor Pyodide 0.27.7 runtime" \
-            -m "Co-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>"
-          git push origin HEAD:main
+
+          for filename in \
+            pyodide.js \
+            pyodide.asm.js \
+            pyodide.asm.wasm \
+            python_stdlib.zip \
+            pyodide-lock.json
+          do
+            file="$UPLOAD_DIR/$filename"
+            path="libraries/python/runtime/$filename"
+            message="chore(python): vendor Pyodide 0.27.7 runtime
+
+          Co-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>"
+
+            existing_sha=""
+            if gh api "repos/$REPOSITORY/contents/$path?ref=main" > "$RUNNER_TEMP/current-file.json" 2>/dev/null; then
+              existing_sha="$(jq -r '.sha // empty' "$RUNNER_TEMP/current-file.json")"
+            fi
+
+            content="$(base64 -w 0 "$file")"
+            jq -n \
+              --arg message "$message" \
+              --arg content "$content" \
+              --arg branch "main" \
+              --arg sha "$existing_sha" \
+              '{message:$message, content:$content, branch:$branch} +
+               (if $sha == "" then {} else {sha:$sha} end)' \
+              > "$RUNNER_TEMP/payload.json"
+
+            echo "Uploading $path ($(du -h "$file" | cut -f1))"
+            gh api --method PUT \
+              -H "Accept: application/vnd.github+json" \
+              "repos/$REPOSITORY/contents/$path" \
+              --input "$RUNNER_TEMP/payload.json" \
+              --jq '.commit.sha'
+          done
