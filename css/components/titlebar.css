@@ -1,5 +1,0 @@
-/* Titlebar and brand refinements. */
-.titlebar { position: relative; z-index: 2; }
-.brand { user-select: none; }
-.brand-mark { flex: 0 0 25px; }
-.titlebar-actions .icon-button:active { transform: translateY(1px); }
