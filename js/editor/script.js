@@ -59,6 +59,10 @@
       "Cmd-S": saveFile,
       "Ctrl-/": "toggleComment",
       "Cmd-/": "toggleComment",
+      "Ctrl-Shift-D": "duplicateLine",
+      "Cmd-Shift-D": "duplicateLine",
+      "Ctrl-Shift-K": "deleteLine",
+      "Cmd-Shift-K": "deleteLine",
       Tab(cm) {
         if (cm.somethingSelected()) cm.indentSelection("add");
         else cm.replaceSelection(" ".repeat(cm.getOption("indentUnit")), "end");
@@ -95,21 +99,13 @@
   }
 
   function saveFile() {
-    const blob = new Blob([editor.getValue()], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = currentFilename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    window.YEditFileTools.downloadText(currentFilename, editor.getValue());
     setDirty(false);
   }
 
   function openFile(file) {
     if (!file) return;
-    const extension = file.name.toLowerCase().split(".").pop();
+    const extension = window.YEditFileTools.extensionOf(file.name).slice(1);
     const key = Object.keys(languages).find((item) => languages[item].extension.slice(1) === extension);
     const reader = new FileReader();
     reader.onload = () => {
