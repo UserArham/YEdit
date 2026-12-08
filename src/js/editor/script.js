@@ -2,10 +2,7 @@
   "use strict";
 
   const examples = {
-    fydey: [
-      "module HelloWorld;", "", "import System;", "",
-      "function main() {", "  let message = \"Hello from FydeY!\";", "  print(message);", "}"
-    ].join("\n"),
+    fydey: ['// English-like FydeY output', '', 'text: "Hello, world!"'].join("\n"),
     y: [
       "// Y — C language syntax", "#include <stdio.h>", "", "int main(void) {",
       "    const char *message = \"Hello from Y!\";", "    printf(\"%s\n\", message);",
@@ -25,7 +22,22 @@
       "-- Haskell — functional language syntax", "module Main where", "",
       "main :: IO ()", "main = do", "  let message = \"Hello from Haskell!\"",
       "  putStrLn message"
-    ].join("\n")
+    ].join("\\n"),
+    c: [
+      "/* C example */", "#include <stdio.h>", "", "int main(void) {",
+      "    puts(\"Hello from C!\");", "    return 0;", "}"
+    ].join("\\n"),
+    cheader: [
+      "/* C header example */", "#ifndef GREETING_H", "#define GREETING_H", "",
+      "const char *greeting(void);", "", "#endif"
+    ].join("\\n"),
+    cppheader: [
+      "// C++ header example", "#pragma once", "#include <string>", "",
+      "std::string greeting();"
+    ].join("\\n"),
+    python: [
+      "# Python example", 'message = "Hello from Python!"', "print(message)"
+    ].join("\\n")
   };
 
   const languages = {
@@ -146,6 +158,12 @@
     editor.focus();
   });
 
+  $("example-button").addEventListener("click", () => {
+    editor.setValue(examples[currentLanguage] || examples.fydey);
+    setDirty(true);
+    editor.focus();
+  });
+
   $("new-button").addEventListener("click", newFile);
   $("new-file-button").addEventListener("click", newFile);
   $("open-button").addEventListener("click", () => fileInput.click());
@@ -220,6 +238,60 @@
       button.textContent = "Analyze";
     }
   }
+
+  async function runCurrentSource() {
+    const button = $("run-button");
+    const summary = $("run-summary");
+    const output = $("run-output");
+    const source = editor.getValue();
+    button.disabled = true;
+    button.textContent = "Running…";
+    summary.textContent = "Running " + currentFilename + "…";
+    output.textContent = "";
+    $("run-dialog").showModal();
+    try {
+      if (currentLanguage === "fydey") {
+        const lines = source.split(/\\r?\\n/);
+        const results = [];
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line || line.startsWith("//")) continue;
+          const match = line.match(/^text\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"\\s*;?$/);
+          if (!match) throw new Error("Line " + (i + 1) + ": expected text: \"your message\"");
+          results.push(match[1].replace(/\\\\n/g, "\\n").replace(/\\\\t/g, "\\t").replace(/\\\\r/g, "\\r").replace(/\\\\"/g, '"').replace(/\\\\\\\\/g, "\\\\"));
+        }
+        output.textContent = results.join("\\n");
+        summary.textContent = "Finished · FydeY text output";
+      } else if (currentLanguage === "python") {
+        const runtime = await getPythonAnalyzer();
+        runtime.runPython("import sys, io\n_yedit_stdout = io.StringIO()\n_yedit_old_stdout = sys.stdout\nsys.stdout = _yedit_stdout");
+        try {
+          await runtime.runPythonAsync(source);
+          output.textContent = runtime.runPython("_yedit_stdout.getvalue()");
+          summary.textContent = "Finished · Python (Pyodide)";
+        } finally {
+          runtime.runPython("sys.stdout = _yedit_old_stdout");
+        }
+      } else {
+        summary.textContent = "Runtime unavailable";
+        output.textContent = "YEdit does not currently include a browser compiler/runtime for " +
+          (languages[currentLanguage]?.name || currentLanguage) +
+          ". The code is still editable and can be analyzed, but Run cannot execute this language yet.";
+      }
+    } catch (error) {
+      summary.textContent = "Program stopped with an error.";
+      output.textContent = error && error.message ? error.message : String(error);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Run";
+    }
+  }
+
+  $("run-button").addEventListener("click", runCurrentSource);
+  $("close-run").addEventListener("click", () => $("run-dialog").close());
+  $("run-dialog").addEventListener("click", (event) => {
+    if (event.target === $("run-dialog")) $("run-dialog").close();
+  });
 
   $("analyze-button").addEventListener("click", analyzeCurrentSource);
   $("close-analysis").addEventListener("click", () => $("analysis-dialog").close());
