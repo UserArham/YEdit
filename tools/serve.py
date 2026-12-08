@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Run YEdit locally using Python's standard-library HTTP server."""
+from __future__ import annotations
+
+import argparse
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from functools import partial
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Serve the YEdit project directory.")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8080)
+    args = parser.parse_args()
+
+    root = Path(__file__).resolve().parent.parent
+    handler = partial(SimpleHTTPRequestHandler, directory=str(root))
+    server = ThreadingHTTPServer((args.host, args.port), handler)
+    print(f"YEdit available at http://{args.host}:{args.port}/")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopping YEdit server.")
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()
