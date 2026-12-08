@@ -170,7 +170,7 @@
         if (typeof loadPyodide !== "function") {
           throw new Error("Pyodide could not load. Check your internet connection and the CDN script.");
         }
-        const runtime = await loadPyodide();
+        const runtime = await loadPyodide({ indexURL: "libraries/python/runtime/" });
         const packageFiles = ["__init__.py", "language_tools.py"];
         runtime.FS.mkdirTree("/home/pyodide/python");
         for (const filename of packageFiles) {
