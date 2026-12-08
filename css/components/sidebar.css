@@ -1,5 +1,0 @@
-/* Explorer tree and language list. */
-.sidebar { min-width: 0; }
-.file-entry { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.language-info b { font-weight: 650; }
-.language-info span { text-align: right; }
