@@ -2,7 +2,7 @@
   "use strict";
 
   const examples = {
-    fydey: `// FydeY — H-style syntax
+    fydey: \`// FydeY — H-style syntax
 module HelloWorld;
 
 import System;
@@ -11,25 +11,25 @@ function main() {
   let message = "Hello from FydeY!";
   print(message);
 }
-`,
-    y: `// Y — C-style syntax
+\`,
+    y: \`// Y — C language syntax
 #include <stdio.h>
 
 int main(void) {
     const char *message = "Hello from Y!";
-    printf("%s\\n", message);
+    printf("%s\\\\n", message);
     return 0;
 }
-`,
-    yp: `// Y+ — Java-style syntax
+\`,
+    yp: \`// Y+ — Java language syntax
 public class HelloWorld {
     public static void main(String[] args) {
         String message = "Hello from Y+!";
         System.out.println(message);
     }
 }
-`,
-    ypp: `// Y++ — C++-style syntax
+\`,
+    ypp: \`// Y++ — C++ language syntax
 #include <iostream>
 #include <string>
 
@@ -38,14 +38,23 @@ int main() {
     std::cout << message << std::endl;
     return 0;
 }
-`
+\`,
+    haskell: \`-- Haskell — functional language syntax
+module Main where
+
+main :: IO ()
+main = do
+  let message = "Hello from Haskell!"
+  putStrLn message
+\`
   };
 
   const languages = {
-    fydey: { name: "FydeY", extension: ".fydey", mode: "text/x-c++src" },
-    y: { name: "Y", extension: ".y", mode: "text/x-csrc" },
-    yp: { name: "Y+", extension: ".yp", mode: "text/x-java" },
-    ypp: { name: "Y++", extension: ".ypp", mode: "text/x-c++src" }
+    fydey: { name: "FydeY", extension: ".fydey", mode: "fydey", comment: "//", indent: 2 },
+    y: { name: "Y", extension: ".y", mode: "text/x-y-c", comment: "//", indent: 4 },
+    yp: { name: "Y+", extension: ".yp", mode: "text/x-y-java", comment: "//", indent: 4 },
+    ypp: { name: "Y++", extension: ".ypp", mode: "text/x-y-cpp", comment: "//", indent: 4 },
+    haskell: { name: "Haskell", extension: ".hs", mode: "text/x-haskell", comment: "--", indent: 2 }
   };
 
   const $ = (id) => document.getElementById(id);
@@ -57,11 +66,10 @@ int main() {
   let isDirty = false;
 
   const editor = CodeMirror.fromTextArea($("code-editor"), {
-    value: examples.fydey,
     lineNumbers: true,
     lineWrapping: false,
-    indentUnit: 4,
-    tabSize: 4,
+    indentUnit: 2,
+    tabSize: 2,
     indentWithTabs: false,
     styleActiveLine: true,
     matchBrackets: true,
@@ -69,14 +77,15 @@ int main() {
     mode: "fydey",
     extraKeys: {
       "Ctrl-S": saveFile,
-      "Cmd-S": saveFile,\n      "Ctrl-/": "toggleComment",\n      "Cmd-/": "toggleComment",
+      "Cmd-S": saveFile,
+      "Ctrl-/": "toggleComment",
+      "Cmd-/": "toggleComment",
       Tab(cm) {
         if (cm.somethingSelected()) cm.indentSelection("add");
         else cm.replaceSelection(" ".repeat(cm.getOption("indentUnit")), "end");
       }
     }
   });
-  editor.setValue(examples.fydey);
 
   function setDirty(dirty) {
     isDirty = dirty;
@@ -96,13 +105,14 @@ int main() {
     const language = languages[key] || languages.fydey;
     currentLanguage = key;
     languageSelect.value = key;
-    editor.setOption("mode", language.mode);\n    editor.setOption("indentUnit", key === "fydey" || key === "haskell" ? 2 : 4);\n    editor.setOption("tabSize", key === "fydey" || key === "haskell" ? 2 : 4);
+    editor.setOption("mode", language.mode);
+    editor.setOption("indentUnit", language.indent);
+    editor.setOption("tabSize", language.indent);
     $("tab-language").textContent = language.name;
     $("status-language").textContent = language.name;
     if (resetName || !currentFilename || currentFilename.startsWith("untitled.")) {
       updateFilename("untitled" + language.extension);
     }
-    setDirty(isDirty);
   }
 
   function saveFile() {
@@ -144,11 +154,11 @@ int main() {
 
   languageSelect.addEventListener("change", () => {
     const next = languageSelect.value;
-    const oldExtension = languages[currentLanguage].extension;
+    const previousExtension = languages[currentLanguage].extension;
     const nextExtension = languages[next].extension;
     setLanguage(next, false);
-    if (currentFilename.endsWith(oldExtension)) {
-      updateFilename(currentFilename.slice(0, -oldExtension.length) + nextExtension);
+    if (currentFilename.endsWith(previousExtension)) {
+      updateFilename(currentFilename.slice(0, -previousExtension.length) + nextExtension);
     }
     setDirty(true);
     editor.focus();
@@ -172,7 +182,7 @@ int main() {
   editor.on("change", () => setDirty(true));
   editor.on("cursorActivity", () => {
     const cursor = editor.getCursor();
-    $("cursor-position").textContent = `Ln ${cursor.line + 1}, Col ${cursor.ch + 1}`;
+    $("cursor-position").textContent = \`Ln \${cursor.line + 1}, Col \${cursor.ch + 1}\`;
   });
   editor.on("inputRead", () => { $("welcome-hint").hidden = editor.getValue().length > 0; });
 
