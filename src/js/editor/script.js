@@ -161,6 +161,73 @@
     if (event.target === $("about-dialog")) $("about-dialog").close();
   });
 
+
+  let pyodidePromise = null;
+
+  async function getPythonAnalyzer() {
+    if (!pyodidePromise) {
+      pyodidePromise = (async () => {
+        if (typeof loadPyodide !== "function") {
+          throw new Error("Pyodide could not load. Check your internet connection and the CDN script.");
+        }
+        const runtime = await loadPyodide();
+        const packageFiles = ["__init__.py", "language_tools.py"];
+        runtime.FS.mkdirTree("/home/pyodide/python");
+        for (const filename of packageFiles) {
+          const response = await fetch("python/" + filename);
+          if (!response.ok) throw new Error("Could not load python/" + filename + " (" + response.status + ").");
+          runtime.FS.writeFile("/home/pyodide/python/" + filename, await response.text());
+        }
+        await runtime.runPythonAsync("import sys\\nsys.path.insert(0, '/home/pyodide')\\nfrom python.language_tools import analyze_source");
+        return runtime;
+      })();
+    }
+    return pyodidePromise;
+  }
+
+  async function analyzeCurrentSource() {
+    const button = $("analyze-button");
+    const summary = $("analysis-summary");
+    const output = $("analysis-output");
+    const languageAliases = { cheader: "c-header", cppheader: "cpp-header" };
+    const analysisLanguage = languageAliases[currentLanguage] || currentLanguage;
+    button.disabled = true;
+    button.textContent = "Analyzing…";
+    summary.textContent = "Starting Python and loading the analyzer…";
+    output.textContent = "";
+    $("analysis-dialog").showModal();
+    try {
+      const runtime = await getPythonAnalyzer();
+      summary.textContent = "Inspecting " + currentFilename + " as " + analysisLanguage + "…";
+      runtime.globals.set("yedit_source", editor.getValue());
+      runtime.globals.set("yedit_language", analysisLanguage);
+      runtime.globals.set("yedit_filename", currentFilename);
+      const result = await runtime.runPythonAsync(
+        "import json\\njson.dumps(analyze_source(yedit_source, yedit_language, yedit_filename), ensure_ascii=False)"
+      );
+      const report = JSON.parse(result);
+      const status = report.valid_syntax === true ? "Python syntax: valid" :
+        report.valid_syntax === false ? "Python syntax: errors found" :
+        "Lexical inspection complete (not full compiler validation)";
+      summary.textContent = status + " · " + report.token_counts && status;
+      summary.textContent = status + " · " + Object.values(report.token_counts || {}).reduce((sum, count) => sum + count, 0) + " tokens";
+      output.textContent = JSON.stringify(report, null, 2);
+    } catch (error) {
+      summary.textContent = "Analysis could not be completed.";
+      output.textContent = error && error.message ? error.message : String(error);
+      pyodidePromise = null;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Analyze";
+    }
+  }
+
+  $("analyze-button").addEventListener("click", analyzeCurrentSource);
+  $("close-analysis").addEventListener("click", () => $("analysis-dialog").close());
+  $("analysis-dialog").addEventListener("click", (event) => {
+    if (event.target === $("analysis-dialog")) $("analysis-dialog").close();
+  });
+
   editor.on("change", () => setDirty(true));
   editor.on("cursorActivity", () => {
     const cursor = editor.getCursor();
