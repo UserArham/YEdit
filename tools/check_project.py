@@ -51,6 +51,20 @@ def main() -> int:
         if "stdio.h" not in header_report["imports"] or header_report["errors"]:
             print("C header inspection test failed.")
             return 1
+        samples = {
+            "y": "int main() { return 0; }",
+            "c": "int main(void) { return 0; }",
+            "cpp": "int main() { int n = 1; n--; return n; }",
+            "cpp-header": "class Widget { public: void run(); };",
+            "java": "class Demo { public static void main(String[] args) {} }",
+            "haskell": 'module Demo where\\nmain = putStrLn "ok" -- comment',
+            "fydey": "function main() { return 0; }",
+        }
+        for language, sample in samples.items():
+            report = analyze_source(sample, language)
+            if report["errors"]:
+                print(f"{language} lexical inspection test failed: {report['errors']}")
+                return 1
     except (ImportError, ValueError, re.error) as error:
         print(f"Python language tooling test failed: {error}")
         return 1
