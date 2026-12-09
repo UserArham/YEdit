@@ -159,6 +159,8 @@
     });
   }
 
+  $("tab-close-button").addEventListener("click", () => closeWorkspaceFile(activeFileId));
+
   function closeWorkspaceFile(fileId) {
     const index = workspaceFiles.findIndex((file) => file.id === fileId);
     if (index === -1) return;
