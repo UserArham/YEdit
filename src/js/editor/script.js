@@ -158,13 +158,25 @@
   }
 
   languageSelect.addEventListener("change", () => {
+    const previousLanguage = currentLanguage;
     const next = languageSelect.value;
-    const previousExtension = languages[currentLanguage].extension;
+    const previousExtension = languages[previousLanguage].extension;
     const nextExtension = languages[next].extension;
+    const sourceBeforeSwitch = editor.getValue();
+    const shouldLoadLanguageExample =
+      !sourceBeforeSwitch.trim() || sourceBeforeSwitch === examples[previousLanguage];
+
     setLanguage(next, false);
     if (currentFilename.endsWith(previousExtension)) {
       updateFilename(currentFilename.slice(0, -previousExtension.length) + nextExtension);
     }
+
+    // Swap the untouched starter sample for the newly selected language.
+    // Preserve any source the user has started editing.
+    if (shouldLoadLanguageExample) {
+      editor.setValue(examples[next] || examples.fydey);
+    }
+
     setDirty(true);
     editor.focus();
   });
