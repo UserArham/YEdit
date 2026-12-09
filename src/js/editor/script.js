@@ -120,8 +120,8 @@
     editor.setOption("tabSize", language.indent);
     $("tab-language").textContent = language.name;
     $("status-language").textContent = language.name;
-    $("run-button").disabled = key !== "fydey";
-    $("run-button").title = key === "fydey" ? "Run FydeY output" : "Run is currently available for FydeY only";
+    $("run-button").disabled = false;
+    $("run-button").title = "Preview output statements for the selected language";
     if (resetName || !currentFilename || currentFilename.startsWith("untitled.")) {
       updateFilename("untitled" + language.extension);
     }
@@ -250,6 +250,118 @@
     }
   }
 
+  function decodeStringLiteral(literal) {
+    try {
+      return JSON.parse(literal);
+    } catch (_) {
+      return literal.slice(1, -1)
+        .replace(/\\n/g, "\n")
+        .replace(/\\r/g, "\r")
+        .replace(/\\t/g, "\t")
+        .replace(/\\"/g, '"')
+        .replace(/\\\\/g, "\\");
+    }
+  }
+
+  function collectStringVariables(source) {
+    const variables = Object.create(null);
+    const declaration = /(?:const\s+)?(?:char\s*\*|String|std::string|let|var|const)\s+([A-Za-z_$][\w$]*)\s*=\s*("(?:\\.|[^"\\])*")/g;
+    let match;
+    while ((match = declaration.exec(source))) {
+      variables[match[1]] = decodeStringLiteral(match[2]);
+    }
+    return variables;
+  }
+
+  function resolveOutputValue(expression, variables) {
+    const value = expression.trim().replace(/;\s*$/, "");
+    const literal = value.match(/^("(?:\\.|[^"\\])*")$/);
+    if (literal) return decodeStringLiteral(literal[1]);
+    const variable = value.match(/^([A-Za-z_$][\w$]*)$/);
+    if (variable && Object.prototype.hasOwnProperty.call(variables, variable[1])) {
+      return variables[variable[1]];
+    }
+    return null;
+  }
+
+  function previewLanguageOutput(source, language) {
+    const variables = collectStringVariables(source);
+    const results = [];
+    const lines = source.split(/\r?\n/);
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line || line.startsWith("//") || line.startsWith("/*") ||
+          line.startsWith("*") || line.startsWith("--") || line.startsWith("#")) continue;
+
+      let expression = null;
+      let newline = true;
+
+      if (language === "fydey") {
+        const match = line.match(/^text\s*:\s*("(?:\\.|[^"\\])*")\s*;?$/);
+        if (match) expression = match[1];
+      } else if (["y", "c"].includes(language)) {
+        let match = line.match(/^printf\s*\(\s*("(?:\\.|[^"\\])*")\s*\)\s*;?$/);
+        if (match) expression = match[1];
+        if (!match) {
+          match = line.match(/^puts\s*\(\s*("(?:\\.|[^"\\])*")\s*\)\s*;?$/);
+          if (match) expression = match[1];
+        }
+      } else if (["yp", "java"].includes(language)) {
+        const match = line.match(/^System\.out\.println?\s*\(\s*(.*?)\s*\)\s*;?$/);
+        if (match) {
+          expression = match[1];
+          newline = /\.println\s*\(/.test(line);
+        }
+      } else if (["ypp", "cpp"].includes(language)) {
+        const match = line.match(/^std::cout\s*<<\s*(.*?)\s*;$/);
+        if (match) {
+          const parts = match[1].split(/\s*<<\s*/);
+          let text = "";
+          let valid = true;
+          for (const part of parts) {
+            if (part === "std::endl" || part === "'\\n'") {
+              newline = true;
+              continue;
+            }
+            const value = resolveOutputValue(part, variables);
+            if (value === null) { valid = false; break; }
+            text += value;
+          }
+          if (valid) {
+            results.push(text + (newline ? "\n" : ""));
+            continue;
+          }
+        }
+      } else if (language === "haskell") {
+        const match = line.match(/^putStrLn?\s+(.*?)\s*$/);
+        if (match) {
+          expression = match[1];
+          newline = /^putStrLn\b/.test(line);
+        }
+      } else if (language === "python") {
+        const match = line.match(/^print\s*\(\s*(.*?)\s*\)\s*$/);
+        if (match) expression = match[1];
+      }
+
+      if (expression !== null) {
+        const value = resolveOutputValue(expression, variables);
+        if (value === null) {
+          throw new Error("Line " + (i + 1) + ": the output preview supports string literals and simple string variables.");
+        }
+        results.push(value + (newline ? "\n" : ""));
+      }
+    }
+
+    if (["cheader", "cppheader"].includes(language)) {
+      throw new Error("Header files define declarations for other programs; they are not standalone programs to run.");
+    }
+    if (!results.length) {
+      throw new Error("No supported output statement was found. The Run preview recognizes basic text output syntax; it does not compile or execute the full language.");
+    }
+    return results.join("").replace(/\n$/, "");
+  }
+
   async function runCurrentSource() {
     const button = $("run-button");
     const summary = $("run-summary");
@@ -257,26 +369,15 @@
     const source = editor.getValue();
     button.disabled = true;
     button.textContent = "Running…";
-    summary.textContent = "Running " + currentFilename + "…";
+    summary.textContent = "Previewing " + currentFilename + "…";
     output.textContent = "";
     $("run-dialog").showModal();
     try {
-      if (currentLanguage !== "fydey") {
-        throw new Error("Run output is currently available for FydeY only.");
-      }
-      const lines = source.split(/\r?\n/);
-      const results = [];
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line || line.startsWith("//")) continue;
-        const match = line.match(/^text\s*:\s*"((?:[^"\\]|\\.)*)"\s*;?$/);
-        if (!match) throw new Error("Line " + (i + 1) + ': expected text: "your message"');
-        results.push(match[1].replace(/\\n/g, "\n").replace(/\\t/g, "\t").replace(/\\r/g, "\r").replace(/\\"/g, '"').replace(/\\\\/g, "\\"));
-      }
-      output.textContent = results.join("\n");
-      summary.textContent = "Finished · FydeY text output";
+      const result = previewLanguageOutput(source, currentLanguage);
+      output.textContent = result;
+      summary.textContent = "Output preview · " + languages[currentLanguage].name + " syntax";
     } catch (error) {
-      summary.textContent = "Program stopped with an error.";
+      summary.textContent = "Output preview unavailable.";
       output.textContent = error && error.message ? error.message : String(error);
     } finally {
       button.disabled = false;
