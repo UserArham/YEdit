@@ -111,6 +111,14 @@
     $("tab-filename").textContent = name;
   }
 
+  const workspaceToggle = $("workspace-toggle");
+  const workspaceTree = $("workspace-tree");
+  workspaceToggle.addEventListener("click", () => {
+    const expanded = workspaceToggle.getAttribute("aria-expanded") === "true";
+    workspaceToggle.setAttribute("aria-expanded", String(!expanded));
+    workspaceTree.hidden = expanded;
+  });
+
   function setLanguage(key, resetName) {
     const language = languages[key] || languages.fydey;
     currentLanguage = key;
