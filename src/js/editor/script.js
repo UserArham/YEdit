@@ -140,19 +140,17 @@
       label.className = "file-entry-name";
       entry.append(icon, label);
 
-      if (file.id === activeFileId) {
-        const close = document.createElement("span");
-        close.className = "file-entry-close";
-        close.textContent = "×";
-        close.setAttribute("role", "button");
-        close.setAttribute("aria-label", "Close " + file.name);
-        close.title = "Close file";
-        close.addEventListener("click", (event) => {
-          event.stopPropagation();
-          closeWorkspaceFile(file.id);
-        });
-        entry.appendChild(close);
-      }
+      const close = document.createElement("span");
+      close.className = "file-entry-close";
+      close.textContent = "×";
+      close.setAttribute("role", "button");
+      close.setAttribute("aria-label", "Close " + file.name);
+      close.title = "Close file";
+      close.addEventListener("click", (event) => {
+        event.stopPropagation();
+        closeWorkspaceFile(file.id);
+      });
+      entry.appendChild(close);
 
       entry.addEventListener("click", () => activateFile(file.id));
       list.appendChild(entry);
