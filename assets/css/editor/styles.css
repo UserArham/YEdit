@@ -66,7 +66,8 @@ button { cursor: pointer; }
 .tab-bar { height: 39px; flex: 0 0 39px; display: flex; align-items: stretch; border-bottom: 1px solid var(--line); background: #171b25; }
 .editor-tab { display: flex; align-items: center; gap: 9px; min-width: 160px; padding: 0 13px; border-right: 1px solid var(--line); border-top: 2px solid var(--accent); color: #e1e4ed; background: var(--editor); font-size: 11px; }
 .tab-dot { width: 7px; height: 7px; border-radius: 2px; background: var(--accent-strong); }
-.tab-close { margin-left: auto; color: #727d91; font-size: 16px; }
+.tab-close { display: grid; place-items: center; flex: 0 0 22px; width: 22px; height: 22px; margin-left: auto; padding: 0; border: 0; border-radius: 4px; color: #929caf; background: transparent; font: inherit; font-size: 17px; line-height: 1; cursor: pointer; }
+.tab-close:hover { color: white; background: #45405f; }
 .tab-language { align-self: center; padding: 0 17px; color: #7f8aa0; font-size: 10px; }
 .editor-wrap { flex: 1; min-height: 0; overflow: hidden; }
 .CodeMirror { height: 100%; padding: 17px 0 24px; background: var(--editor); color: #dce2ee; font: 13px/1.75 "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
