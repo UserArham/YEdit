@@ -3,3 +3,23 @@
 .file-entry { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .language-info b { font-weight: 650; }
 .language-info span { text-align: right; }
+
+.project-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.project-label:hover { background: var(--surface-hover, rgba(255,255,255,.06)); }
+.project-label .chevron {
+  display: inline-block;
+  transition: transform 140ms ease;
+}
+.project-label[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+#workspace-tree[hidden] { display: none; }
