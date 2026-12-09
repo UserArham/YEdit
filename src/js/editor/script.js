@@ -71,6 +71,7 @@
   let currentFilename = "untitled.y";
   let isDirty = false;
   let nextFileId = 2;
+  let isSwitchingFile = false;
   const workspaceFiles = [{ id: "file-1", name: currentFilename, content: examples.y, language: "y", dirty: false }];
   let activeFileId = "file-1";
 
@@ -153,7 +154,9 @@
     }
     activeFileId = file.id;
     currentLanguage = file.language;
+    isSwitchingFile = true;
     editor.setValue(file.content);
+    isSwitchingFile = false;
     setLanguage(file.language, false);
     updateFilename(file.name);
     setDirty(file.dirty);
@@ -476,7 +479,7 @@
     if (event.target === $("analysis-dialog")) $("analysis-dialog").close();
   });
 
-  editor.on("change", () => setDirty(true));
+  editor.on("change", () => { if (!isSwitchingFile) setDirty(true); });
   editor.on("cursorActivity", () => {
     const cursor = editor.getCursor();
     $("cursor-position").textContent = "Ln " + (cursor.line + 1) + ", Col " + (cursor.ch + 1);
