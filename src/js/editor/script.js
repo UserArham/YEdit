@@ -70,6 +70,9 @@
   let currentLanguage = "y";
   let currentFilename = "untitled.y";
   let isDirty = false;
+  let nextFileId = 2;
+  const workspaceFiles = [{ id: "file-1", name: currentFilename, content: examples.y, language: "y", dirty: false }];
+  let activeFileId = "file-1";
 
   const editor = CodeMirror.fromTextArea($("code-editor"), {
     lineNumbers: true,
@@ -99,6 +102,12 @@
 
   function setDirty(dirty) {
     isDirty = dirty;
+    const activeFile = workspaceFiles.find((file) => file.id === activeFileId);
+    if (activeFile) {
+      activeFile.dirty = dirty;
+      activeFile.content = editor.getValue();
+    }
+    renderFileList();
     saveState.classList.toggle("unsaved", dirty);
     saveState.innerHTML = dirty ? "<i></i> Unsaved changes" : "<i></i> All changes saved";
     $("welcome-hint").hidden = editor.getValue().length > 0;
@@ -106,9 +115,57 @@
 
   function updateFilename(name) {
     currentFilename = name;
+    const activeFile = workspaceFiles.find((file) => file.id === activeFileId);
+    if (activeFile) activeFile.name = name;
     $("window-title").textContent = name;
-    $("sidebar-filename").textContent = name;
     $("tab-filename").textContent = name;
+    renderFileList();
+  }
+
+  function renderFileList() {
+    const list = $("file-list");
+    if (!list) return;
+    list.replaceChildren();
+    workspaceFiles.forEach((file) => {
+      const entry = document.createElement("button");
+      entry.type = "button";
+      entry.className = "file-entry" + (file.id === activeFileId ? " active" : "");
+      entry.title = file.name + (file.dirty ? " (unsaved changes)" : "");
+      const icon = document.createElement("span");
+      icon.className = "file-icon";
+      icon.textContent = "▤";
+      const label = document.createElement("span");
+      label.textContent = file.name;
+      label.className = "file-entry-name";
+      entry.append(icon, label);
+      entry.addEventListener("click", () => activateFile(file.id));
+      list.appendChild(entry);
+    });
+  }
+
+  function activateFile(fileId) {
+    const file = workspaceFiles.find((item) => item.id === fileId);
+    if (!file) return;
+    const previous = workspaceFiles.find((item) => item.id === activeFileId);
+    if (previous) {
+      previous.content = editor.getValue();
+      previous.dirty = isDirty;
+    }
+    activeFileId = file.id;
+    currentLanguage = file.language;
+    editor.setValue(file.content);
+    setLanguage(file.language, false);
+    updateFilename(file.name);
+    setDirty(file.dirty);
+    editor.focus();
+  }
+
+  function createWorkspaceFile(name, language, content) {
+    const id = "file-" + nextFileId++;
+    const file = { id, name, language, content: content || "", dirty: false };
+    workspaceFiles.push(file);
+    activateFile(id);
+    return file;
   }
 
   const workspaceToggle = $("workspace-toggle");
@@ -147,22 +204,22 @@
     const key = aliases[extension] || Object.keys(languages).find((item) => languages[item].extension.slice(1) === extension);
     const reader = new FileReader();
     reader.onload = () => {
-      editor.setValue(String(reader.result || ""));
-      if (key) setLanguage(key, false);
-      updateFilename(file.name);
-      setDirty(false);
-      editor.focus();
+      const language = key || currentLanguage;
+      createWorkspaceFile(file.name, language, String(reader.result || ""));
     };
     reader.onerror = () => alert("YEdit couldn't read that file.");
     reader.readAsText(file);
   }
 
   function newFile() {
-    if (isDirty && !confirm("Discard unsaved changes and create a new file?")) return;
-    editor.setValue("");
-    updateFilename("untitled" + languages[currentLanguage].extension);
-    setDirty(false);
-    editor.focus();
+    const baseName = "untitled";
+    const extension = languages[currentLanguage].extension;
+    let name = baseName + extension;
+    let suffix = 2;
+    while (workspaceFiles.some((file) => file.name === name)) {
+      name = baseName + "-" + suffix++ + extension;
+    }
+    createWorkspaceFile(name, currentLanguage, "");
   }
 
   languageSelect.addEventListener("change", () => {
@@ -178,6 +235,8 @@
     if (currentFilename.endsWith(previousExtension)) {
       updateFilename(currentFilename.slice(0, -previousExtension.length) + nextExtension);
     }
+    const activeFile = workspaceFiles.find((file) => file.id === activeFileId);
+    if (activeFile) activeFile.language = next;
 
     // Swap the untouched starter sample for the newly selected language.
     // Preserve any source the user has started editing.
@@ -425,6 +484,7 @@
   editor.on("inputRead", () => { $("welcome-hint").hidden = editor.getValue().length > 0; });
 
   setLanguage("y", true);
+  renderFileList();
   editor.setValue(examples.y);
   setDirty(false);
   editor.focus();
