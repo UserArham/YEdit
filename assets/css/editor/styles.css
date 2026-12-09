@@ -55,8 +55,8 @@ button { cursor: pointer; }
 .file-entry.active { border-left-color: var(--accent); color: #eeeaff; background: #292640; }
 .file-icon { color: #a69bff; }
 .file-entry-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.file-entry-close { display: none; flex: 0 0 18px; width: 18px; height: 18px; border-radius: 4px; color: #9aa4b7; text-align: center; line-height: 17px; font-size: 16px; }
-.file-entry.active .file-entry-close { display: block; }
+.file-entry-close { display: none; flex: 0 0 18px; width: 18px; height: 18px; border-radius: 4px; color: #9aa4b7; text-align: center; line-height: 17px; font-size: 16px; cursor: pointer; }
+.file-entry.active .file-entry-close, .file-entry:hover .file-entry-close, .file-entry:focus-visible .file-entry-close { display: block; }
 .file-entry-close:hover { color: white; background: #45405f; }
 .sidebar-footer { margin-top: auto; padding: 14px 15px 18px; border-top: 1px solid var(--line); }
 .sidebar-footer-title { margin-bottom: 10px; color: #778198; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
