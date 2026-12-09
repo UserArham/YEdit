@@ -139,9 +139,43 @@
       label.textContent = file.name;
       label.className = "file-entry-name";
       entry.append(icon, label);
+
+      if (file.id === activeFileId) {
+        const close = document.createElement("span");
+        close.className = "file-entry-close";
+        close.textContent = "×";
+        close.setAttribute("role", "button");
+        close.setAttribute("aria-label", "Close " + file.name);
+        close.title = "Close file";
+        close.addEventListener("click", (event) => {
+          event.stopPropagation();
+          closeWorkspaceFile(file.id);
+        });
+        entry.appendChild(close);
+      }
+
       entry.addEventListener("click", () => activateFile(file.id));
       list.appendChild(entry);
     });
+  }
+
+  function closeWorkspaceFile(fileId) {
+    const index = workspaceFiles.findIndex((file) => file.id === fileId);
+    if (index === -1) return;
+
+    const wasActive = fileId === activeFileId;
+    workspaceFiles.splice(index, 1);
+
+    if (wasActive) {
+      if (workspaceFiles.length) {
+        const nextFile = workspaceFiles[Math.min(index, workspaceFiles.length - 1)];
+        activateFile(nextFile.id);
+      } else {
+        createWorkspaceFile("untitled" + languages[currentLanguage].extension, currentLanguage, "");
+      }
+    } else {
+      renderFileList();
+    }
   }
 
   function activateFile(fileId) {
